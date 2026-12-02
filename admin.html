@@ -14,8 +14,8 @@
         .form-group label { display: block; font-size: 0.85rem; color: rgb(135, 152, 171); margin-bottom: 6px; }
         .form-group input, .form-group select, .form-group textarea {
             width: 100%; padding: 10px 12px; background: rgb(5, 8, 12); border: 1px solid rgb(32, 46, 62);
-            border-radius: 8px; color: rgb(226, 232, 240); font-family: inherit; font-size: 0.9rem; outline: none;
-            box-sizing: border-box;
+            border-radius: 8px; color: rgb(226, 232, 240); font-family: inherit; font-size: 0.9rem;
+            outline: none; box-sizing: border-box;
         }
         .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: rgb(56, 189, 248); }
         .task-row {
@@ -30,12 +30,7 @@
             font-family: inherit; font-size: 0.8rem;
         }
         .btn-small:hover { border-color: rgb(56, 189, 248); }
-        .export-box {
-            width: 100%; height: 220px; background: rgb(5, 8, 12); color: rgb(0, 255, 136);
-            border: 1px solid rgb(32, 46, 62); border-radius: 8px; padding: 12px;
-            font-family: monospace; font-size: 0.8rem; margin-top: 12px;
-            box-sizing: border-box; resize: vertical;
-        }
+        .status { font-size: 0.8rem; color: rgb(135, 152, 171); margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -54,18 +49,21 @@
         <div class="panel">
             <h2 style="margin-bottom: 14px;">Вход в панель управления</h2>
             <div class="form-group">
-                <label>Мастер-пароль администратора</label>
-                <input type="password" id="admin-pass" placeholder="Введи пароль...">
+                <label>Email администратора</label>
+                <input type="email" id="admin-email" placeholder="admin@misite.local" autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label>Пароль</label>
+                <input type="password" id="admin-pass" placeholder="••••••••" autocomplete="current-password">
             </div>
             <button id="login-btn" class="btn-neon" style="width: 100%;">Войти</button>
             <p id="auth-msg" class="feedback"></p>
         </div>
     </main>
 
-    <!-- Основной экран админки -->
+    <!-- Админка -->
     <main id="admin-screen" class="container hidden" style="margin-top: 30px;">
         <div class="admin-grid">
-            <!-- Левая колонка: форма -->
             <div class="panel">
                 <h2 id="form-title" style="margin-bottom: 16px;">Добавить новый таск</h2>
                 <input type="hidden" id="edit-id">
@@ -82,128 +80,97 @@
 
                 <div class="form-group">
                     <label>Название задачи</label>
-                    <input type="text" id="t-title" placeholder="Например: Утечка в .git/config">
+                    <input type="text" id="t-title">
                 </div>
 
                 <div class="form-group">
-                    <label>Очки (Points)</label>
+                    <label>Очки</label>
                     <input type="number" id="t-points" value="150" step="50">
                 </div>
 
                 <div class="form-group">
-                    <label>Легенда и условие</label>
-                    <textarea id="t-desc" rows="3" placeholder="Опиши задачу для участников..."></textarea>
+                    <label>Условие</label>
+                    <textarea id="t-desc" rows="3"></textarea>
                 </div>
 
                 <div class="form-group">
-                    <label>Артефакт (код, лог, конфиг — необязательно)</label>
-                    <textarea id="t-artifact" rows="4" placeholder="Вставь кусок конфига или вывода терминала..."></textarea>
+                    <label>Артефакт (необязательно)</label>
+                    <textarea id="t-artifact" rows="4"></textarea>
                 </div>
 
                 <div class="form-group">
-                    <label>Флаг (при редактировании можно оставить пустым, чтобы не менять)</label>
-                    <input type="text" id="t-flag" placeholder="flag{s3cr3t_f14g}">
+                    <label>Флаг (при редактировании — пусто = не менять)</label>
+                    <input type="text" id="t-flag" placeholder="flag{...}">
                 </div>
 
                 <div style="display: flex; gap: 10px; align-items: center;">
-                    <button id="save-task-btn" class="btn-neon">Сохранить таск</button>
+                    <button id="save-task-btn" class="btn-neon" type="button">Сохранить</button>
                     <button id="cancel-edit-btn" class="btn-small hidden" type="button">Отмена</button>
                 </div>
                 <p id="save-msg" class="feedback"></p>
             </div>
 
-            <!-- Правая колонка: список и экспорт -->
             <div>
-                <div class="panel" style="margin-bottom: 24px;">
+                <div class="panel">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
                         <h2>Задачи (<span id="tasks-total">0</span>)</h2>
-                        <button id="restore-defaults" class="btn-danger" type="button">Сбросить к исходным</button>
+                        <button id="reload-btn" class="btn-small" type="button">Обновить</button>
                     </div>
-                    <div id="admin-tasks-list"></div>
-                </div>
-
-                <div class="panel">
-                    <h3>Публикация для всех игроков</h3>
-                    <p style="font-size: 0.85rem; color: rgb(135, 152, 171); margin-top: 6px;">
-                        Изменения сохраняются только в твоём браузере (localStorage). Чтобы обновить задачи для всех посетителей,
-                        нажми кнопку ниже, скопируй код и вставь его в файл <code>tasks.js</code> на GitHub.
-                    </p>
-                    <button id="export-btn" class="btn-small" type="button"
-                            style="margin-top: 12px; border-color: rgb(0, 255, 136); color: rgb(0, 255, 136);">
-                        Сгенерировать код для tasks.js
-                    </button>
-                    <textarea id="export-output" class="export-box hidden" readonly></textarea>
+                    <div id="admin-tasks-list">
+                        <p class="status">Загрузка…</p>
+                    </div>
+                    <p class="status">Изменения сразу видны всем игрокам.</p>
                 </div>
             </div>
         </div>
     </main>
 
-    <!-- Подключаем tasks.js (если файл уже создан) -->
-    <script src="tasks.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
-        // ==== Резервный список задач ====
-        const fallbackTasks = [
-            {
-                id: 'net-1',
-                category: 'Network',
-                title: 'SSRF и внутренний балансировщик',
-                points: 100,
-                description: 'При аудите реверс-прокси Nginx мы перехватили кусок конфигурации upstream-серверов. Определи внутренний приватный IPv4-адрес скрытого админ-интерфейса и оберни его в формат flag{IP}.',
-                artifact: 'upstream internal_admin {\n    server 172.16.42.99:8080;\n}',
-                hash: '67da1ab62fb28a35fe94579b2e49314941bcf86aa1f385831d7b60b9e50f5f16'
-            }
-        ];
+        // ВСТАВЬ СЮДА СВОЙ КЛЮЧ ИЗ БЛОКА "PUBLISHABLE KEY"
+        const SUPABASE_URL  = 'https://diaqjdtpbbuzybacnglp.supabase.co';
+        const SUPABASE_ANON = 'sb_publishable_bwwLw-Nj1FYaU48u8DuH_A_s0IMZ0WA'; // <--- ЗАМЕНИ ЭТО
 
-        function loadCurrentTasks() {
-            const saved = localStorage.getItem('infra_ctf_tasks');
-            if (saved) {
-                try { return JSON.parse(saved); } catch (e) { console.warn('localStorage: bad JSON, using defaults'); }
-            }
-            if (typeof defaultTasks !== 'undefined') return [...defaultTasks];
-            return [...fallbackTasks];
-        }
-
-        // SHA-256 от "admin2026"
-        const ADMIN_HASH = '6051fc84a7a0d74c225fb18a496b09952da5642e60723ecae543298edd7d82d6';
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+        let currentTasks = [];
 
         async function sha256(str) {
             const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str.trim()));
             return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
         }
 
-        let currentTasks = loadCurrentTasks();
-
-        // ==== Экранирование для безопасной вставки в HTML ====
         function esc(s) {
             if (s == null) return '';
-            return String(s).replace(/[&<>"']/g, c => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            }[c]));
+            return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         }
 
-        // ==== Авторизация ====
-        async function handleLogin() {
-            const pass = document.getElementById('admin-pass').value;
-            const msg = document.getElementById('auth-msg');
-            if (!pass) return;
+        // === Авторизация ===
+        async function checkSession() {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session) showAdmin();
+        }
 
-            const hash = await sha256(pass);
-            if (hash === ADMIN_HASH) {
-                sessionStorage.setItem('infra_admin_auth', '1');
-                showAdmin();
-            } else {
-                msg.textContent = '❌ Неверный пароль администратора';
+        document.getElementById('login-btn').addEventListener('click', async () => {
+            const email = document.getElementById('admin-email').value.trim();
+            const pass  = document.getElementById('admin-pass').value;
+            const msg   = document.getElementById('auth-msg');
+
+            const { error } = await supabase.auth.signInWithPassword({ email, password: pass });
+            if (error) {
+                msg.textContent = '❌ ' + error.message;
                 msg.style.color = 'rgb(255, 71, 87)';
+                return;
             }
-        }
-
-        document.getElementById('login-btn').addEventListener('click', handleLogin);
-        document.getElementById('admin-pass').addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') handleLogin();
+            msg.textContent = '';
+            showAdmin();
         });
 
-        document.getElementById('logout-btn').addEventListener('click', () => {
-            sessionStorage.removeItem('infra_admin_auth');
+        document.getElementById('admin-pass').addEventListener('keydown', e => {
+            if (e.key === 'Enter') document.getElementById('login-btn').click();
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+            await supabase.auth.signOut();
             location.reload();
         });
 
@@ -211,28 +178,35 @@
             document.getElementById('auth-screen').classList.add('hidden');
             document.getElementById('admin-screen').classList.remove('hidden');
             document.getElementById('logout-btn').classList.remove('hidden');
-            renderAdminList();
+            loadTasks();
         }
 
-        if (sessionStorage.getItem('infra_admin_auth') === '1') showAdmin();
+        // === Загрузка задач ===
+        async function loadTasks() {
+            const list = document.getElementById('admin-tasks-list');
+            list.innerHTML = '<p class="status">Загрузка…</p>';
 
-        // ==== Рендер списка ====
-        function saveToStorage() {
-            localStorage.setItem('infra_ctf_tasks', JSON.stringify(currentTasks));
+            const { data, error } = await supabase.from('tasks').select('*').order('created_at', { ascending: true });
+
+            if (error) {
+                list.innerHTML = `<p style="color:rgb(255,71,87)">Ошибка: ${esc(error.message)}</p>`;
+                return;
+            }
+            currentTasks = data || [];
             renderAdminList();
         }
 
         function renderAdminList() {
             const list = document.getElementById('admin-tasks-list');
             document.getElementById('tasks-total').textContent = currentTasks.length;
-            list.innerHTML = '';
 
-            if (currentTasks.length === 0) {
-                list.innerHTML = '<p style="color: rgb(135, 152, 171); font-size: 0.85rem;">Задач пока нет — добавь первую слева.</p>';
+            if (!currentTasks.length) {
+                list.innerHTML = '<p class="status">Задач пока нет.</p>';
                 return;
             }
 
-            currentTasks.forEach((t, index) => {
+            list.innerHTML = '';
+            currentTasks.forEach(t => {
                 const row = document.createElement('div');
                 row.className = 'task-row';
                 row.innerHTML = `
@@ -242,66 +216,65 @@
                         <span style="color: rgb(0, 255, 136);">(${esc(t.points)} pts)</span>
                     </div>
                     <div class="row-actions">
-                        <button type="button" class="btn-small edit-btn" data-idx="${index}">Изменить</button>
-                        <button type="button" class="btn-danger del-btn" data-idx="${index}">Удалить</button>
-                    </div>
-                `;
+                        <button type="button" class="btn-small edit-btn" data-id="${esc(t.id)}">Изменить</button>
+                        <button type="button" class="btn-danger del-btn" data-id="${esc(t.id)}">Удалить</button>
+                    </div>`;
                 list.appendChild(row);
             });
 
-            document.querySelectorAll('.edit-btn').forEach(btn => {
-                btn.addEventListener('click', () => editTask(Number(btn.dataset.idx)));
-            });
-            document.querySelectorAll('.del-btn').forEach(btn => {
-                btn.addEventListener('click', () => deleteTask(Number(btn.dataset.idx)));
-            });
+            document.querySelectorAll('.edit-btn').forEach(b => b.addEventListener('click', () => editTask(b.dataset.id)));
+            document.querySelectorAll('.del-btn').forEach(b => b.addEventListener('click', () => deleteTask(b.dataset.id)));
         }
 
-        // ==== Сохранение / редактирование ====
+        // === Сохранение ===
         document.getElementById('save-task-btn').addEventListener('click', async () => {
-            const editIdx = document.getElementById('edit-id').value;
-            const category = document.getElementById('t-cat').value;
-            const title = document.getElementById('t-title').value.trim();
-            const points = Number(document.getElementById('t-points').value) || 100;
-            const description = document.getElementById('t-desc').value.trim();
-            const artifact = document.getElementById('t-artifact').value;
-            const flagRaw = document.getElementById('t-flag').value.trim();
-            const saveMsg = document.getElementById('save-msg');
+            const editId     = document.getElementById('edit-id').value;
+            const category   = document.getElementById('t-cat').value;
+            const title      = document.getElementById('t-title').value.trim();
+            const points     = Number(document.getElementById('t-points').value) || 100;
+            const description= document.getElementById('t-desc').value.trim();
+            const artifact   = document.getElementById('t-artifact').value;
+            const flagRaw    = document.getElementById('t-flag').value.trim();
+            const msg        = document.getElementById('save-msg');
 
             if (!title || !description) {
-                saveMsg.textContent = '⚠️ Заполни название и описание!';
-                saveMsg.style.color = 'rgb(255, 71, 87)';
+                msg.textContent = '⚠️ Нужны название и описание';
+                msg.style.color = 'rgb(255, 71, 87)';
                 return;
             }
 
-            if (editIdx === '') {
+            msg.textContent = '⏳ Сохранение…';
+            msg.style.color = 'rgb(135, 152, 171)';
+
+            const payload = { category, title, points, description, artifact };
+
+            if (!editId) {
                 if (!flagRaw) {
-                    saveMsg.textContent = '⚠️ Для новой задачи обязательно укажи флаг!';
-                    saveMsg.style.color = 'rgb(255, 71, 87)';
+                    msg.textContent = '⚠️ Укажи флаг для новой задачи';
+                    msg.style.color = 'rgb(255, 71, 87)';
                     return;
                 }
-                const hash = await sha256(flagRaw);
-                currentTasks.push({
-                    id: 'task-' + Date.now(),
-                    category, title, points, description, artifact, hash
-                });
-                saveMsg.textContent = '✔ Новый таск добавлен!';
+                payload.flag_hash = await sha256(flagRaw);
+                const { error } = await supabase.from('tasks').insert(payload);
+                if (error) { msg.textContent = '❌ ' + error.message; msg.style.color = 'rgb(255, 71, 87)'; return; }
+                msg.textContent = '✔ Добавлено';
             } else {
-                const idx = Number(editIdx);
-                const hash = flagRaw ? await sha256(flagRaw) : currentTasks[idx].hash;
-                currentTasks[idx] = { ...currentTasks[idx], category, title, points, description, artifact, hash };
-                saveMsg.textContent = '✔ Изменения сохранены!';
+                if (flagRaw) payload.flag_hash = await sha256(flagRaw);
+                const { error } = await supabase.from('tasks').update(payload).eq('id', editId);
+                if (error) { msg.textContent = '❌ ' + error.message; msg.style.color = 'rgb(255, 71, 87)'; return; }
+                msg.textContent = '✔ Обновлено';
             }
 
-            saveMsg.style.color = 'rgb(0, 255, 136)';
+            msg.style.color = 'rgb(0, 255, 136)';
             resetForm();
-            saveToStorage();
+            loadTasks();
         });
 
-        function editTask(idx) {
-            const t = currentTasks[idx];
-            document.getElementById('form-title').textContent = 'Редактирование таска';
-            document.getElementById('edit-id').value = idx;
+        function editTask(id) {
+            const t = currentTasks.find(x => x.id === id);
+            if (!t) return;
+            document.getElementById('form-title').textContent = 'Редактирование';
+            document.getElementById('edit-id').value = t.id;
             document.getElementById('t-cat').value = t.category;
             document.getElementById('t-title').value = t.title;
             document.getElementById('t-points').value = t.points;
@@ -312,11 +285,12 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function deleteTask(idx) {
-            if (confirm(`Удалить задачу "${currentTasks[idx].title}"?`)) {
-                currentTasks.splice(idx, 1);
-                saveToStorage();
-            }
+        async function deleteTask(id) {
+            const t = currentTasks.find(x => x.id === id);
+            if (!confirm(`Удалить "${t.title}"?`)) return;
+            const { error } = await supabase.from('tasks').delete().eq('id', id);
+            if (error) { alert('Ошибка: ' + error.message); return; }
+            loadTasks();
         }
 
         function resetForm() {
@@ -328,46 +302,13 @@
             document.getElementById('t-artifact').value = '';
             document.getElementById('t-flag').value = '';
             document.getElementById('cancel-edit-btn').classList.add('hidden');
+            setTimeout(() => document.getElementById('save-msg').textContent = '', 2000);
         }
 
-        document.getElementById('cancel-edit-btn').addEventListener('click', () => {
-            resetForm();
-            document.getElementById('save-msg').textContent = '';
-        });
+        document.getElementById('cancel-edit-btn').addEventListener('click', resetForm);
+        document.getElementById('reload-btn').addEventListener('click', loadTasks);
 
-        // ==== Сброс к исходным ====
-        document.getElementById('restore-defaults').addEventListener('click', () => {
-            if (confirm('Вернуть исходные задачи и удалить локальные правки?')) {
-                localStorage.removeItem('infra_ctf_tasks');
-                currentTasks = loadCurrentTasks();
-                renderAdminList();
-            }
-        });
-
-        // ==== Экспорт в tasks.js ====
-        document.getElementById('export-btn').addEventListener('click', async () => {
-            const out = document.getElementById('export-output');
-            out.value = `// tasks.js — сгенерировано админ-панелью INFRA.CTF
-const defaultTasks = ${JSON.stringify(currentTasks, null, 4)};
-
-function getTasks() {
-    const saved = localStorage.getItem('infra_ctf_tasks');
-    return saved ? JSON.parse(saved) : defaultTasks;
-}
-`;
-            out.classList.remove('hidden');
-            out.select();
-
-            // Пытаемся скопировать в буфер — удобно
-            try {
-                await navigator.clipboard.writeText(out.value);
-                out.style.borderColor = 'rgb(0, 255, 136)';
-                setTimeout(() => { out.style.borderColor = ''; }, 800);
-            } catch (e) {
-                // Fallback для file://
-                try { document.execCommand('copy'); } catch (_) {}
-            }
-        });
+        checkSession();
     </script>
 </body>
 </html>
