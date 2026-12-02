@@ -50,7 +50,7 @@
             <h2 style="margin-bottom: 14px;">Вход в панель управления</h2>
             <div class="form-group">
                 <label>Email администратора</label>
-                <input type="email" id="admin-email" placeholder="admin@misite.local" autocomplete="username">
+                <input type="email" id="admin-email" placeholder="admin@site.com" autocomplete="username">
             </div>
             <div class="form-group">
                 <label>Пароль</label>
@@ -125,11 +125,15 @@
         </div>
     </main>
 
+    <!-- Подключаем Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
-        // ВСТАВЬ СЮДА СВОЙ КЛЮЧ ИЗ БЛОКА "PUBLISHABLE KEY"
+        // ==========================================================
+        // ВСТАВЬ СЮДА СВОЙ КЛЮЧ ИЗ БЛОКА "PUBLISHABLE KEY" В SUPABASE
+        // ==========================================================
         const SUPABASE_URL  = 'https://diaqjdtpbbuzybacnglp.supabase.co';
-        const SUPABASE_ANON = 'sb_publishable_bwwLw-Nj1FYaU48u8DuH_A_s0IMZ0WA'; // <--- ЗАМЕНИ ЭТО
+        const SUPABASE_ANON = 'sb_publishable_bwwLw-Nj1FYaU48u8DuH_A_s0IMZ0WA'; // <--- ЗАМЕНИ ЭТО!
+        // ==========================================================
 
         const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
         let currentTasks = [];
@@ -144,7 +148,7 @@
             return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         }
 
-        // === Авторизация ===
+        // Авторизация
         async function checkSession() {
             const { data: { session } } = await supabase.auth.getSession();
             if (session) showAdmin();
@@ -155,14 +159,24 @@
             const pass  = document.getElementById('admin-pass').value;
             const msg   = document.getElementById('auth-msg');
 
-            const { error } = await supabase.auth.signInWithPassword({ email, password: pass });
-            if (error) {
-                msg.textContent = '❌ ' + error.message;
+            msg.textContent = 'Загрузка...';
+            msg.style.color = 'white';
+
+            try {
+                const { data, error } = await supabase.auth.signInWithPassword({ email, password: pass });
+                
+                if (error) {
+                    msg.textContent = '❌ ' + error.message;
+                    msg.style.color = 'rgb(255, 71, 87)';
+                    return;
+                }
+                msg.textContent = '';
+                showAdmin();
+            } catch (err) {
+                msg.textContent = '❌ Ошибка соединения';
                 msg.style.color = 'rgb(255, 71, 87)';
-                return;
+                console.error(err);
             }
-            msg.textContent = '';
-            showAdmin();
         });
 
         document.getElementById('admin-pass').addEventListener('keydown', e => {
@@ -181,7 +195,7 @@
             loadTasks();
         }
 
-        // === Загрузка задач ===
+        // Загрузка задач
         async function loadTasks() {
             const list = document.getElementById('admin-tasks-list');
             list.innerHTML = '<p class="status">Загрузка…</p>';
@@ -226,7 +240,7 @@
             document.querySelectorAll('.del-btn').forEach(b => b.addEventListener('click', () => deleteTask(b.dataset.id)));
         }
 
-        // === Сохранение ===
+        // Сохранение
         document.getElementById('save-task-btn').addEventListener('click', async () => {
             const editId     = document.getElementById('edit-id').value;
             const category   = document.getElementById('t-cat').value;
