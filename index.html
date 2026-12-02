@@ -13,7 +13,7 @@
                 <span class="prompt">sysadmin@prod-node-01:~#</span> ./infra-ctf
             </div>
             <div class="stats-bar">
-                <span class="stat-item">Узлов захвачено: <strong id="solved-count">0</strong> / 5</span>
+                <span class="stat-item">Узлов захвачено: <strong id="solved-count">0</strong> / <span id="total-tasks-count">0</span></span>
                 <span class="stat-item score">Рейтинг: <strong id="total-score">0</strong> pts</span>
                 <button id="reset-progress" class="btn-danger" title="Сбросить прогресс">Сброс</button>
             </div>
@@ -26,7 +26,6 @@
             <h1>Полигон по <span class="neon-green">Infrastructure CTF</span></h1>
             <p>Аудит конфигураций, повышение привилегий в Linux, побег из Docker-контейнеров, поиск утечек в Kubernetes и CI/CD. Формат флагов: <code>flag{...}</code>.</p>
             
-            <!-- Фильтр по инфраструктурным направлениям -->
             <div class="filters">
                 <button class="filter-btn active" data-cat="all">Все узлы</button>
                 <button class="filter-btn" data-cat="Linux">Linux PrivEsc</button>
@@ -37,7 +36,9 @@
         </section>
 
         <!-- Сетка задач -->
-        <section id="tasks-grid" class="grid"></section>
+        <section id="tasks-grid" class="grid">
+            <p style="color: #8798ab; text-align: center; width: 100%;">Загрузка узлов из базы данных...</p>
+        </section>
     </main>
 
     <!-- Модальное окно задачи -->
@@ -63,8 +64,23 @@
         <p>INFRA.CTF • Тренажер по безопасности серверной и облачной инфраструктуры</p>
     </footer>
 
-   <script src="tasks.js"></script>
-   <script src="script.js"></script>
+    <!-- Подключаем Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // ВСТАВЬ СЮДА СВОЙ КЛЮЧ ИЗ БЛОКА "PUBLISHABLE KEY" (из Supabase)
+        const SUPABASE_URL  = 'https://diaqjdtpbbuzybacnglp.supabase.co';
+        const SUPABASE_ANON = 'sb_publishable_bwwLw-Nj1FYaU48u8DuH_A_s0IMZ0WA'; // <--- ЗАМЕНИ ЭТО
 
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+        // Функция хэширования (нужна для проверки флагов)
+        async function sha256(str) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str.trim()));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+    </script>
+    
+    <!-- Подключаем логику интерфейса -->
+    <script src="script.js"></script>
 </body>
 </html>
