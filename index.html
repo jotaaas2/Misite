@@ -3,115 +3,64 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jotsaas — Личный портал</title>
+    <title>INFRA.CTF // Cloud & Linux Security Lab</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Фоновые неоновые пятна -->
-    <div class="glow glow-1"></div>
-    <div class="glow glow-2"></div>
-
     <header class="container">
-        <nav class="navbar glass">
-            <a href="#" class="logo">JOTSAAS<span class="dot">.dev</span></a>
-            <div class="nav-links">
-                <a href="#projects">Проекты</a>
-                <a href="#minigame">Мини-игра</a>
-                <a href="#contacts">Контакты</a>
-                <button id="theme-toggle" class="icon-btn" title="Сменить тему">☀️</button>
+        <nav class="navbar">
+            <div class="logo">
+                <span class="prompt">sysadmin@prod-node-01:~#</span> ./infra-ctf
+            </div>
+            <div class="stats-bar">
+                <span class="stat-item">Узлов захвачено: <strong id="solved-count">0</strong> / 5</span>
+                <span class="stat-item score">Рейтинг: <strong id="total-score">0</strong> pts</span>
+                <button id="reset-progress" class="btn-danger" title="Сбросить прогресс">Сброс</button>
             </div>
         </nav>
     </header>
 
     <main class="container">
-        <!-- Главный экран -->
         <section class="hero">
-            <div class="badge">● Онлайн 24/7 • Свобода действий</div>
-            <h1>Привет! Я создаю <br><span id="typing-text" class="gradient-text"></span><span class="cursor">|</span></h1>
-            <p class="subtitle">
-                Добро пожаловать в мое личное пространство в сети. Здесь собраны мои пет-проекты, эксперименты с кодом, веб-разработка и интерактивные штуки.
-            </p>
-            <div class="actions">
-                <a href="#projects" class="btn-primary">Смотреть проекты</a>
-                <a href="#minigame" class="btn-glass">Сыграть в игру</a>
+            <div class="terminal-badge">[ INFRASTRUCTURE SECURITY • DEVSECOPS LAB ]</div>
+            <h1>Полигон по <span class="neon-green">Infrastructure CTF</span></h1>
+            <p>Аудит конфигураций, повышение привилегий в Linux, побег из Docker-контейнеров, поиск утечек в Kubernetes и CI/CD. Формат флагов: <code>flag{...}</code>.</p>
+            
+            <!-- Фильтр по инфраструктурным направлениям -->
+            <div class="filters">
+                <button class="filter-btn active" data-cat="all">Все узлы</button>
+                <button class="filter-btn" data-cat="Linux">Linux PrivEsc</button>
+                <button class="filter-btn" data-cat="Containers">Docker & K8s</button>
+                <button class="filter-btn" data-cat="Cloud & CI/CD">Cloud & CI/CD</button>
+                <button class="filter-btn" data-cat="Network">Network & Nginx</button>
             </div>
         </section>
 
-        <!-- Стек и навыки -->
-        <section class="skills">
-            <span class="tag">Python</span>
-            <span class="tag">HTML5 & CSS3</span>
-            <span class="tag">JavaScript</span>
-            <span class="tag">Web Security</span>
-            <span class="tag">Git & Vercel</span>
-        </section>
-
-        <!-- Карточки проектов -->
-        <section id="projects" class="section">
-            <h2 class="section-title">Мои проекты</h2>
-            <div class="grid">
-                <article class="card glass">
-                    <div class="card-top">
-                        <span class="card-icon">🚀</span>
-                        <span class="status">Активен</span>
-                    </div>
-                    <h3>Личный веб-портал</h3>
-                    <p>Собственный сайт с адаптивным дизайном, сменой тем и автодеплоем через GitHub и Vercel.</p>
-                    <a href="#" class="card-link">Открыть код →</a>
-                </article>
-
-                <article class="card glass">
-                    <div class="card-top">
-                        <span class="card-icon">🐍</span>
-                        <span class="status">В разработке</span>
-                    </div>
-                    <h3>Python-инструменты</h3>
-                    <p>Набор скриптов для автоматизации задач, парсинга данных и работы с алгоритмами.</p>
-                    <a href="#contacts" class="card-link">Подробнее →</a>
-                </article>
-
-                <article class="card glass">
-                    <div class="card-top">
-                        <span class="card-icon">🛡️</span>
-                        <span class="status">Практика</span>
-                    </div>
-                    <h3>Web & CTF Задачи</h3>
-                    <p>Исследование веб-технологий, защита приложений и решение олимпиадных задач по информатике.</p>
-                    <a href="#contacts" class="card-link">Узнать больше →</a>
-                </article>
-            </div>
-        </section>
-
-        <!-- Интерактивная мини-игра -->
-        <section id="minigame" class="section">
-            <div class="game-box glass">
-                <div class="game-info">
-                    <h2>🎮 Мини-игра: Взлом кода</h2>
-                    <p>Система загадала число от <strong>1 до 100</strong>. Попробуй подобрать его за минимум попыток!</p>
-                </div>
-                <div class="game-controls">
-                    <input type="number" id="guess-input" min="1" max="100" placeholder="Введи число...">
-                    <button id="guess-btn" class="btn-primary">Проверить</button>
-                    <button id="reset-btn" class="btn-glass">Сброс</button>
-                </div>
-                <p id="game-message" class="game-msg">Ожидание ввода...</p>
-                <p class="game-stats">Попыток: <span id="attempts-count">0</span></p>
-            </div>
-        </section>
-
-        <!-- Контакты -->
-        <section id="contacts" class="section contacts glass">
-            <h2>Связь со мной</h2>
-            <p>Открыт для идей, совместных проектов и общения.</p>
-            <div class="contact-links">
-                <a href="https://github.com" target="_blank" class="btn-glass">GitHub</a>
-                <a href="https://t.me" target="_blank" class="btn-primary">Telegram</a>
-            </div>
-        </section>
+        <!-- Сетка задач -->
+        <section id="tasks-grid" class="grid"></section>
     </main>
 
+    <!-- Модальное окно задачи -->
+    <div id="task-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span id="modal-cat" class="cat-badge">LINUX</span>
+                <span id="modal-points" class="pts-badge">100 pts</span>
+                <button id="close-modal" class="close-btn">✕</button>
+            </div>
+            <h2 id="modal-title">Название таска</h2>
+            <div id="modal-desc" class="modal-body">Описание...</div>
+            
+            <div class="flag-form">
+                <input type="text" id="flag-input" placeholder="flag{введи_флаг_узла}" autocomplete="off">
+                <button id="submit-flag" class="btn-neon">Отправить</button>
+            </div>
+            <p id="flag-feedback" class="feedback"></p>
+        </div>
+    </div>
+
     <footer class="container footer">
-        <p>© 2026 Jotsaas. Сделано с нуля и загружено в облако.</p>
+        <p>INFRA.CTF • Тренажер по безопасности серверной и облачной инфраструктуры</p>
     </footer>
 
     <script src="script.js"></script>
