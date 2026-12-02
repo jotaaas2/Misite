@@ -3,43 +3,116 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Мой первый сайт</title>
+    <title>Jotsaas — Личный портал</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <!-- Фоновые неоновые пятна -->
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+
     <header class="container">
-        <nav class="navbar">
-            <span class="logo">MySpace.dev</span>
-            <button id="theme-toggle" class="btn-outline">Сменить тему</button>
+        <nav class="navbar glass">
+            <a href="#" class="logo">JOTSAAS<span class="dot">.dev</span></a>
+            <div class="nav-links">
+                <a href="#projects">Проекты</a>
+                <a href="#minigame">Мини-игра</a>
+                <a href="#contacts">Контакты</a>
+                <button id="theme-toggle" class="icon-btn" title="Сменить тему">☀️</button>
+            </div>
         </nav>
     </header>
 
     <main class="container">
+        <!-- Главный экран -->
         <section class="hero">
-            <h1>Привет! Это мой сайт в интернете</h1>
-            <p>Он работает на GitHub Pages и открывается с любого устройства 24/7.</p>
+            <div class="badge">● Онлайн 24/7 • Свобода действий</div>
+            <h1>Привет! Я создаю <br><span id="typing-text" class="gradient-text"></span><span class="cursor">|</span></h1>
+            <p class="subtitle">
+                Добро пожаловать в мое личное пространство в сети. Здесь собраны мои пет-проекты, эксперименты с кодом, веб-разработка и интерактивные штуки.
+            </p>
             <div class="actions">
-                <a href="#projects" class="btn-primary">Мои проекты</a>
-                <a href="#contacts" class="btn-outline">Контакты</a>
+                <a href="#projects" class="btn-primary">Смотреть проекты</a>
+                <a href="#minigame" class="btn-glass">Сыграть в игру</a>
             </div>
         </section>
 
-        <section id="projects" class="grid">
-            <article class="card">
-                <h3>Проект №1</h3>
-                <p>Описание твоего первого проекта, идеи или пет-разработки.</p>
-            </article>
-            <article class="card">
-                <h3>Проект №2</h3>
-                <p>Здесь можно разместить ссылки на ботов, игры или веб-приложения.</p>
-            </article>
+        <!-- Стек и навыки -->
+        <section class="skills">
+            <span class="tag">Python</span>
+            <span class="tag">HTML5 & CSS3</span>
+            <span class="tag">JavaScript</span>
+            <span class="tag">Web Security</span>
+            <span class="tag">Git & Vercel</span>
         </section>
 
-        <section id="contacts" class="contacts">
-            <h2>Связаться со мной</h2>
-            <p>Telegram: <a href="https://t.me" target="_blank">@username</a></p>
+        <!-- Карточки проектов -->
+        <section id="projects" class="section">
+            <h2 class="section-title">Мои проекты</h2>
+            <div class="grid">
+                <article class="card glass">
+                    <div class="card-top">
+                        <span class="card-icon">🚀</span>
+                        <span class="status">Активен</span>
+                    </div>
+                    <h3>Личный веб-портал</h3>
+                    <p>Собственный сайт с адаптивным дизайном, сменой тем и автодеплоем через GitHub и Vercel.</p>
+                    <a href="#" class="card-link">Открыть код →</a>
+                </article>
+
+                <article class="card glass">
+                    <div class="card-top">
+                        <span class="card-icon">🐍</span>
+                        <span class="status">В разработке</span>
+                    </div>
+                    <h3>Python-инструменты</h3>
+                    <p>Набор скриптов для автоматизации задач, парсинга данных и работы с алгоритмами.</p>
+                    <a href="#contacts" class="card-link">Подробнее →</a>
+                </article>
+
+                <article class="card glass">
+                    <div class="card-top">
+                        <span class="card-icon">🛡️</span>
+                        <span class="status">Практика</span>
+                    </div>
+                    <h3>Web & CTF Задачи</h3>
+                    <p>Исследование веб-технологий, защита приложений и решение олимпиадных задач по информатике.</p>
+                    <a href="#contacts" class="card-link">Узнать больше →</a>
+                </article>
+            </div>
+        </section>
+
+        <!-- Интерактивная мини-игра -->
+        <section id="minigame" class="section">
+            <div class="game-box glass">
+                <div class="game-info">
+                    <h2>🎮 Мини-игра: Взлом кода</h2>
+                    <p>Система загадала число от <strong>1 до 100</strong>. Попробуй подобрать его за минимум попыток!</p>
+                </div>
+                <div class="game-controls">
+                    <input type="number" id="guess-input" min="1" max="100" placeholder="Введи число...">
+                    <button id="guess-btn" class="btn-primary">Проверить</button>
+                    <button id="reset-btn" class="btn-glass">Сброс</button>
+                </div>
+                <p id="game-message" class="game-msg">Ожидание ввода...</p>
+                <p class="game-stats">Попыток: <span id="attempts-count">0</span></p>
+            </div>
+        </section>
+
+        <!-- Контакты -->
+        <section id="contacts" class="section contacts glass">
+            <h2>Связь со мной</h2>
+            <p>Открыт для идей, совместных проектов и общения.</p>
+            <div class="contact-links">
+                <a href="https://github.com" target="_blank" class="btn-glass">GitHub</a>
+                <a href="https://t.me" target="_blank" class="btn-primary">Telegram</a>
+            </div>
         </section>
     </main>
+
+    <footer class="container footer">
+        <p>© 2026 Jotsaas. Сделано с нуля и загружено в облако.</p>
+    </footer>
 
     <script src="script.js"></script>
 </body>
